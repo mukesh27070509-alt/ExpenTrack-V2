@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Expentrak</string>
+    <string name="upi_listener_label">Expentrak UPI Auto-Tracker</string>
+</resources>
