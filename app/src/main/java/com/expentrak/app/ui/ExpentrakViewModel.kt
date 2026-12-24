@@ -6,6 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.expentrak.app.ExpentrakApplication
 import com.expentrak.app.ai.AiInsight
 import com.expentrak.app.ai.AiPrediction
+import com.expentrak.app.ai.AureliaAction
+import com.expentrak.app.ai.AureliaActionType
+import com.expentrak.app.ai.AureliaAssistantEngine
+import com.expentrak.app.ai.AureliaChatMessage
 import com.expentrak.app.ai.LocalAiInsightsEngine
 import com.expentrak.app.ai.NaturalLanguageParser
 import com.expentrak.app.data.Expense
@@ -32,6 +36,7 @@ import java.util.Locale
 enum class AppTab(val label: String) {
     HISTORY("History"),
     HOME("Home"),
+    AURELIA("Aurelia"),
     ANALYSIS("Analysis")
 }
 
@@ -82,6 +87,9 @@ class ExpentrakViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val _toastEvent = MutableSharedFlow<String>()
     val toastEvent = _toastEvent.asSharedFlow()
+
+    private val _chatMessages = MutableStateFlow(listOf(AureliaAssistantEngine.welcomeMessage()))
+    val chatMessages: StateFlow<List<AureliaChatMessage>> = _chatMessages.asStateFlow()
 
     val uiState: StateFlow<ExpentrakUiState> = combine(
         repository.allExpenses,
@@ -172,6 +180,72 @@ class ExpentrakViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun parseQuickNaturalLanguage(input: String) =
         NaturalLanguageParser.parse(input, aiCategorizer)
+
+    fun sendChatMessage(input: String) {
+        val text = input.trim()
+        if (text.isEmpty()) return
+
+        val state = uiState.value
+        val userMsg = AureliaChatMessage(isUser = true, text = text)
+        val reply = AureliaAssistantEngine.respond(
+            userText = text,
+            categorizer = aiCategorizer,
+            allExpenses = state.allExpenses,
+            monthExpenses = state.monthExpenses,
+            monthlyBudget = state.monthlyBudget,
+            currencySymbol = state.currencySymbol
+        )
+
+        reply.autoLogged?.let { parsed ->
+            saveExpense(
+                amount = parsed.amount,
+                category = parsed.prediction.category,
+                note = parsed.note,
+                source = PaymentSource.MANUAL,
+                aiCategorized = true,
+                aiConfidence = parsed.prediction.confidence
+            )
+        }
+
+        val botMsg = AureliaChatMessage(
+            isUser = false,
+            text = reply.text,
+            subtitle = reply.subtitle,
+            actions = reply.actions
+        )
+        _chatMessages.value = _chatMessages.value + userMsg + botMsg
+    }
+
+    fun executeChatLogAction(messageId: Long, action: AureliaAction) {
+        if (action.type != AureliaActionType.LOG_EXPENSE || action.completed) return
+        saveExpense(
+            amount = action.amount,
+            category = action.category,
+            note = action.note,
+            source = PaymentSource.GPAY,
+            aiCategorized = true,
+            aiConfidence = 0.9f
+        )
+        markChatActionCompleted(messageId, action)
+    }
+
+    fun markChatActionCompleted(messageId: Long, action: AureliaAction) {
+        _chatMessages.value = _chatMessages.value.map { msg ->
+            if (msg.id == messageId) {
+                msg.copy(
+                    actions = msg.actions.map { item ->
+                        if (item == action) item.copy(completed = true) else item
+                    }
+                )
+            } else {
+                msg
+            }
+        }
+    }
+
+    fun clearChatHistory() {
+        _chatMessages.value = listOf(AureliaAssistantEngine.welcomeMessage())
+    }
 
     fun saveExpense(
         amount: Double,

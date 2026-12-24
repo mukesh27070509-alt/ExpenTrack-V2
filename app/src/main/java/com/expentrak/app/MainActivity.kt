@@ -29,16 +29,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.expentrak.app.data.PaymentSource
 import com.expentrak.app.ui.AppTab
 import com.expentrak.app.ui.ExpentrakViewModel
-import com.expentrak.app.ui.components.AmbientAuroraBackground
+import com.expentrak.app.ui.components.AmbientBlurBackground
 import com.expentrak.app.ui.components.ConnectPaymentsSheet
-import com.expentrak.app.ui.components.FloatingLiquidNavBar
+import com.expentrak.app.ui.components.GPayDirectSheet
+import com.expentrak.app.ui.components.LuxuryFloatingNavBar
 import com.expentrak.app.ui.screens.AnalysisScreen
+import com.expentrak.app.ui.screens.AureliaChatScreen
 import com.expentrak.app.ui.screens.HistoryScreen
 import com.expentrak.app.ui.screens.HomeScreen
 import com.expentrak.app.ui.theme.ExpentrakTheme
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +64,7 @@ private fun ExpentrakAppRoot(viewModel: ExpentrakViewModel) {
     val selectedTab by viewModel.selectedTab.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var showPaymentsSheet by remember { mutableStateOf(false) }
+    var gpaySheetPrefill by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.toastEvent.collect { message ->
@@ -69,7 +73,7 @@ private fun ExpentrakAppRoot(viewModel: ExpentrakViewModel) {
         }
     }
 
-    AmbientAuroraBackground(
+    AmbientBlurBackground(
         modifier = Modifier
             .fillMaxSize()
             .imePadding()
@@ -92,7 +96,13 @@ private fun ExpentrakAppRoot(viewModel: ExpentrakViewModel) {
                     AppTab.HOME -> HomeScreen(
                         uiState = uiState,
                         viewModel = viewModel,
-                        onOpenPaymentsSheet = { showPaymentsSheet = true }
+                        onOpenPaymentsSheet = { showPaymentsSheet = true },
+                        onOpenGPaySheet = { amount, note -> gpaySheetPrefill = amount to note }
+                    )
+                    AppTab.AURELIA -> AureliaChatScreen(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        onOpenGPaySheet = { gpaySheetPrefill = "" to "" }
                     )
                     AppTab.ANALYSIS -> AnalysisScreen(
                         uiState = uiState,
@@ -101,24 +111,24 @@ private fun ExpentrakAppRoot(viewModel: ExpentrakViewModel) {
                 }
             }
 
-            // Floating Snackbar positioned above the floating Liquid Glass nav bar
-            val glass = LocalGlassPalette.current
+            // Floating Snackbar positioned above the matte luxury nav bar
+            val palette = LocalLuxuryPalette.current
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 104.dp, start = 20.dp, end = 20.dp)
+                    .padding(bottom = 98.dp, start = 20.dp, end = 20.dp)
             ) { data ->
                 Snackbar(
                     snackbarData = data,
-                    shape = RoundedCornerShape(999.dp),
-                    containerColor = if (glass.isDark) glass.glassFillStrong.copy(alpha = 0.92f) else glass.textPrimary,
-                    contentColor = if (glass.isDark) glass.textPrimary else glass.background
+                    shape = RoundedCornerShape(14.dp),
+                    containerColor = palette.surfaceElevated,
+                    contentColor = palette.textPrimary
                 )
             }
 
-            // Floating iOS 27 Liquid Glass Bottom Navigation Bar
-            FloatingLiquidNavBar(
+            // Matte Luxury Bottom Navigation Bar (4 tabs including Aurelia AI chat)
+            LuxuryFloatingNavBar(
                 selectedTab = selectedTab,
                 onSelectTab = viewModel::selectTab,
                 modifier = Modifier.align(Alignment.BottomCenter)
@@ -133,6 +143,28 @@ private fun ExpentrakAppRoot(viewModel: ExpentrakViewModel) {
                 onScanBankSms = viewModel::scanBankSmsAlerts,
                 onImportPastedAlert = viewModel::importPastedAlert,
                 onDismiss = { showPaymentsSheet = false }
+            )
+        }
+
+        gpaySheetPrefill?.let { (initialAmount, initialNote) ->
+            GPayDirectSheet(
+                initialAmount = initialAmount,
+                initialNote = initialNote,
+                currencySymbol = uiState.currencySymbol,
+                onPayAndLog = { amount, note, shouldLog ->
+                    if (shouldLog) {
+                        val pred = viewModel.aiCategorizer.predict(note, amount)
+                        viewModel.saveExpense(
+                            amount = amount,
+                            category = pred.category,
+                            note = note,
+                            source = PaymentSource.GPAY,
+                            aiCategorized = true,
+                            aiConfidence = pred.confidence
+                        )
+                    }
+                },
+                onDismiss = { gpaySheetPrefill = null }
             )
         }
     }

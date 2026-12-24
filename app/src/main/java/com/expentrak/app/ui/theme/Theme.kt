@@ -14,86 +14,101 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 @Immutable
-data class GlassPalette(
+data class LuxuryPalette(
     val isDark: Boolean,
     val background: Color,
-    val glassFill: Color,
-    val glassFillStrong: Color,
-    val glassBorder: Color,
-    val glassSpecularRim: Color,
-    val glassInnerShadow: Color,
+    val surface: Color,
+    val surfaceElevated: Color,
+    val border: Color,
+    val borderAccent: Color,
     val textPrimary: Color,
     val textSecondary: Color,
     val textTertiary: Color,
     val accent: Color,
     val accentSecondary: Color,
+    val onAccent: Color,
     val positive: Color,
     val warning: Color,
-    val danger: Color
+    val danger: Color,
+    val blurBlobPrimary: Color,
+    val blurBlobSecondary: Color,
+    val blurBlobTertiary: Color
 )
 
-private val DarkGlassPalette = GlassPalette(
+private val DarkLuxuryPalette = LuxuryPalette(
     isDark = true,
-    background = ObsidianBg,
-    glassFill = Color(0x1EFFFFFF),
-    glassFillStrong = Color(0x2EFFFFFF),
-    glassBorder = Color(0x3DFFFFFF),
-    glassSpecularRim = Color(0x75FFFFFF),
-    glassInnerShadow = Color(0x40000000),
+    background = ObsidianCanvas,
+    surface = ObsidianSurface,
+    surfaceElevated = ObsidianSurfaceElevated,
+    border = ObsidianBorder,
+    borderAccent = ObsidianBorderGold,
     textPrimary = ObsidianTextPrimary,
     textSecondary = ObsidianTextSecondary,
     textTertiary = ObsidianTextTertiary,
-    accent = LiquidCyan,
-    accentSecondary = LiquidViolet,
-    positive = LiquidEmerald,
-    warning = LiquidAmber,
-    danger = LiquidRose
+    accent = ChampagneGold,
+    accentSecondary = VelvetPlum,
+    onAccent = MidnightInk,
+    positive = RoyalEmerald,
+    warning = WarmAmber,
+    danger = CrimsonRose,
+    blurBlobPrimary = Color(0xFFC89B4F),
+    blurBlobSecondary = Color(0xFF6B4E9B),
+    blurBlobTertiary = Color(0xFF1F7A61)
 )
 
-private val LightGlassPalette = GlassPalette(
+private val LightLuxuryPalette = LuxuryPalette(
     isDark = false,
-    background = PearlBg,
-    glassFill = Color(0x9EFFFFFF),
-    glassFillStrong = Color(0xCEFFFFFF),
-    glassBorder = Color(0xE6FFFFFF),
-    glassSpecularRim = Color(0xFFFFFFFF),
-    glassInnerShadow = Color(0x1A0F172A),
-    textPrimary = PearlTextPrimary,
-    textSecondary = PearlTextSecondary,
-    textTertiary = PearlTextTertiary,
-    accent = LiquidIndigo,
-    accentSecondary = LiquidCyan,
-    positive = Color(0xFF059669),
-    warning = Color(0xFFD97706),
-    danger = Color(0xFFE11D48)
+    background = AlabasterCanvas,
+    surface = AlabasterSurface,
+    surfaceElevated = AlabasterSurfaceElevated,
+    border = AlabasterBorder,
+    borderAccent = AlabasterBorderGold,
+    textPrimary = AlabasterTextPrimary,
+    textSecondary = AlabasterTextSecondary,
+    textTertiary = AlabasterTextTertiary,
+    accent = BurnishedGold,
+    accentSecondary = DeepBronze,
+    onAccent = Color.White,
+    positive = DeepEmerald,
+    warning = Color(0xFFB57618),
+    danger = Color(0xFFB53B52),
+    blurBlobPrimary = Color(0xFFDAB675),
+    blurBlobSecondary = Color(0xFFB8A2D4),
+    blurBlobTertiary = Color(0xFF8CC4B0)
 )
 
-val LocalGlassPalette = staticCompositionLocalOf { DarkGlassPalette }
+val LocalLuxuryPalette = staticCompositionLocalOf { DarkLuxuryPalette }
 
 private val DarkColorScheme = darkColorScheme(
-    primary = LiquidCyan,
-    onPrimary = Color(0xFF041421),
-    secondary = LiquidViolet,
+    primary = ChampagneGold,
+    onPrimary = MidnightInk,
+    secondary = VelvetPlum,
     onSecondary = Color.White,
-    tertiary = LiquidEmerald,
-    background = ObsidianBg,
+    tertiary = RoyalEmerald,
+    background = ObsidianCanvas,
     onBackground = ObsidianTextPrimary,
     surface = ObsidianSurface,
     onSurface = ObsidianTextPrimary,
-    error = LiquidRose
+    surfaceVariant = ObsidianSurfaceElevated,
+    onSurfaceVariant = ObsidianTextSecondary,
+    outline = ObsidianBorder,
+    error = CrimsonRose
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = LiquidIndigo,
+    primary = BurnishedGold,
     onPrimary = Color.White,
-    secondary = LiquidCyan,
-    onSecondary = Color(0xFF041421),
-    tertiary = Color(0xFF059669),
-    background = PearlBg,
-    onBackground = PearlTextPrimary,
-    surface = PearlSurface,
-    onSurface = PearlTextPrimary,
-    error = Color(0xFFE11D48)
+    secondary = DeepBronze,
+    onSecondary = Color.White,
+    tertiary = DeepEmerald,
+    background = AlabasterCanvas,
+    onBackground = AlabasterTextPrimary,
+    surface = AlabasterSurface,
+    onSurface = AlabasterTextPrimary,
+    surfaceVariant = AlabasterSurfaceElevated,
+    onSurfaceVariant = AlabasterTextSecondary,
+    outline = AlabasterBorder,
+    error = Color(0xFFB53B52)
 )
 
 @Composable
@@ -101,7 +116,7 @@ fun ExpentrakTheme(
     darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val glassPalette = if (darkTheme) DarkGlassPalette else LightGlassPalette
+    val palette = if (darkTheme) DarkLuxuryPalette else LightLuxuryPalette
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     val view = LocalView.current
@@ -114,7 +129,7 @@ fun ExpentrakTheme(
         }
     }
 
-    CompositionLocalProvider(LocalGlassPalette provides glassPalette) {
+    CompositionLocalProvider(LocalLuxuryPalette provides palette) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = ExpentrakTypography,

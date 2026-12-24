@@ -25,7 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -34,9 +33,9 @@ import androidx.compose.ui.unit.dp
 import com.expentrak.app.ui.CategoryBreakdown
 import com.expentrak.app.ui.DaySpend
 import com.expentrak.app.ui.ExpentrakViewModel
-import com.expentrak.app.ui.theme.LiquidCyan
-import com.expentrak.app.ui.theme.LiquidIndigo
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.theme.BurnishedGold
+import com.expentrak.app.ui.theme.ChampagneGold
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
 
 @Composable
 fun CategoryDonutSection(
@@ -44,12 +43,12 @@ fun CategoryDonutSection(
     currencySymbol: String,
     modifier: Modifier = Modifier
 ) {
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     if (breakdown.isEmpty()) {
         Text(
             text = "No spending recorded this month yet.",
             style = MaterialTheme.typography.bodyMedium,
-            color = glass.textSecondary
+            color = palette.textSecondary
         )
         return
     }
@@ -61,7 +60,7 @@ fun CategoryDonutSection(
     ) {
         Box(modifier = Modifier.size(128.dp), contentAlignment = Alignment.Center) {
             Canvas(modifier = Modifier.size(128.dp)) {
-                val stroke = 18.dp.toPx()
+                val stroke = 17.dp.toPx()
                 val inset = stroke / 2f
                 val arcSize = Size(size.width - stroke, size.height - stroke)
                 var startAngle = -90f
@@ -82,7 +81,7 @@ fun CategoryDonutSection(
             Text(
                 text = "${breakdown.size} cat",
                 style = MaterialTheme.typography.labelLarge,
-                color = glass.textSecondary
+                color = palette.textSecondary
             )
         }
 
@@ -110,7 +109,7 @@ fun CategoryDonutSection(
                         Text(
                             text = item.category.label,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = glass.textPrimary,
+                            color = palette.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -118,7 +117,7 @@ fun CategoryDonutSection(
                     Text(
                         text = ExpentrakViewModel.formatCurrency(currencySymbol, item.total),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                 }
             }
@@ -131,7 +130,7 @@ fun WeeklySpendBarChart(
     days: List<DaySpend>,
     modifier: Modifier = Modifier
 ) {
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     val maxVal = days.maxOfOrNull { it.amount }?.coerceAtLeast(1.0) ?: 1.0
 
     Row(
@@ -145,7 +144,7 @@ fun WeeklySpendBarChart(
             val targetFraction = (day.amount / maxVal).toFloat().coerceIn(0f, 1f)
             val animatedFraction by animateFloatAsState(
                 targetValue = if (day.amount > 0) targetFraction.coerceAtLeast(0.08f) else 0.04f,
-                animationSpec = LiquidSpring.bouncy,
+                animationSpec = LuxurySpring.weighted,
                 label = "barHeight$index"
             )
             val isToday = index == days.lastIndex
@@ -164,17 +163,17 @@ fun WeeklySpendBarChart(
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(20.dp)
+                            .width(18.dp)
                             .fillMaxHeight(animatedFraction)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(
                                 brush = if (isToday) {
-                                    Brush.verticalGradient(listOf(LiquidCyan, LiquidIndigo))
+                                    Brush.verticalGradient(listOf(ChampagneGold, BurnishedGold))
                                 } else {
                                     Brush.verticalGradient(
                                         listOf(
-                                            glass.textPrimary.copy(alpha = if (day.amount > 0) 0.55f else 0.14f),
-                                            glass.textPrimary.copy(alpha = if (day.amount > 0) 0.18f else 0.06f)
+                                            palette.textSecondary.copy(alpha = if (day.amount > 0) 0.50f else 0.16f),
+                                            palette.textSecondary.copy(alpha = if (day.amount > 0) 0.18f else 0.08f)
                                         )
                                     )
                                 }
@@ -186,7 +185,7 @@ fun WeeklySpendBarChart(
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium
                     ),
-                    color = if (isToday) glass.accent else glass.textTertiary
+                    color = if (isToday) palette.accent else palette.textTertiary
                 )
             }
         }

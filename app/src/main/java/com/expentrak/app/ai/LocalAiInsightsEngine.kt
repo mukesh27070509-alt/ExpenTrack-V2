@@ -1,7 +1,6 @@
 package com.expentrak.app.ai
 
 import com.expentrak.app.data.Expense
-import com.expentrak.app.data.ExpenseCategory
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
@@ -16,7 +15,7 @@ data class AiInsight(
 )
 
 /**
- * Generates actionable financial insights 100% locally on the user's phone.
+ * Aurelia Insights Engine — generates actionable financial guidance 100% locally.
  */
 object LocalAiInsightsEngine {
 
@@ -29,8 +28,8 @@ object LocalAiInsightsEngine {
         if (allExpenses.isEmpty()) {
             return listOf(
                 AiInsight(
-                    title = "On-Device AI Ready",
-                    message = "Log your first expense on Home or connect GPay/UPI alerts. Every prediction and insight runs privately on your phone.",
+                    title = "Aurelia AI Ready",
+                    message = "Log your first expense on Home or chat with Aurelia directly. Every prediction, reply, and insight runs privately on your device.",
                     tone = InsightTone.INFO,
                     metricBadge = "100% Local"
                 )
@@ -61,15 +60,15 @@ object LocalAiInsightsEngine {
                 val safeDaily = budgetLeft / remainingDays
                 insights += AiInsight(
                     title = "Pace Alert",
-                    message = "At ${fmt(currencySymbol, dailyBurn)}/day you may hit ${fmt(currencySymbol, projectedSpend)} this month. Aim for ${fmt(currencySymbol, safeDaily)}/day to stay under budget.",
+                    message = "At ${fmt(currencySymbol, dailyBurn)}/day you may hit ${fmt(currencySymbol, projectedSpend)} this month. Aim for ${fmt(currencySymbol, safeDaily)}/day to stay within budget.",
                     tone = InsightTone.WARNING,
                     metricBadge = "Forecast"
                 )
             } else {
                 val safeDaily = budgetLeft / remainingDays
                 insights += AiInsight(
-                    title = "Right On Track",
-                    message = "Great discipline! You can comfortably spend up to ${fmt(currencySymbol, safeDaily)}/day for the rest of the month.",
+                    title = "Well Paced",
+                    message = "Refined discipline. You can comfortably spend up to ${fmt(currencySymbol, safeDaily)}/day for the rest of the month.",
                     tone = InsightTone.POSITIVE,
                     metricBadge = "$pctUsed% used"
                 )
@@ -92,24 +91,24 @@ object LocalAiInsightsEngine {
             )
         }
 
-        // 3. AI auto-organization ratio
+        // 3. Aurelia auto-organization ratio
         val aiCount = allExpenses.count { it.aiCategorized }
         if (aiCount > 0) {
             insights += AiInsight(
-                title = "Smart Organization",
-                message = "Your on-device AI auto-organized $aiCount of ${allExpenses.size} expenses and keeps improving with every save.",
+                title = "Aurelia Organization",
+                message = "Aurelia auto-classified $aiCount of ${allExpenses.size} expenses, including fuzzy Indian food & merchant matches.",
                 tone = InsightTone.POSITIVE,
-                metricBadge = "AI Active"
+                metricBadge = "Aurelia v2"
             )
         }
 
-        // 4. Anomaly detection (largest recent expense vs average)
+        // 4. Anomaly detection
         if (monthExpenses.size >= 4) {
             val avg = monthSpent / monthExpenses.size
             val outlier = monthExpenses.maxByOrNull { it.amount }
             if (outlier != null && outlier.amount > avg * 2.8) {
                 insights += AiInsight(
-                    title = "Notable Expense Detected",
+                    title = "Notable Expense",
                     message = "\"${outlier.note.ifBlank { outlier.category.label }}\" (${fmt(currencySymbol, outlier.amount)}) is ${(outlier.amount / avg).toInt()}× your average transaction.",
                     tone = InsightTone.INFO,
                     metricBadge = "Outlier"

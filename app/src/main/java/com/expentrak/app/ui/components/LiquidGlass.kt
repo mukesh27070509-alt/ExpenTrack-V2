@@ -1,7 +1,8 @@
 package com.expentrak.app.ui.components
 
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -32,136 +33,157 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.expentrak.app.ui.theme.LiquidCyan
-import com.expentrak.app.ui.theme.LiquidEmerald
-import com.expentrak.app.ui.theme.LiquidIndigo
-import com.expentrak.app.ui.theme.LiquidViolet
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.theme.BurnishedGold
+import com.expentrak.app.ui.theme.ChampagneGold
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
+import com.expentrak.app.ui.theme.MidnightInk
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Shared spring physics tuned for an iOS 27 Liquid Glass bouncy feel.
+ * Refined spring physics for smooth, weighted luxury motion.
  */
-object LiquidSpring {
-    val bouncy = spring<Float>(
-        dampingRatio = Spring.DampingRatioMediumBouncy,
+object LuxurySpring {
+    val weighted = spring<Float>(
+        dampingRatio = 0.72f,
         stiffness = Spring.StiffnessMediumLow
     )
     val snappy = spring<Float>(
-        dampingRatio = 0.62f,
+        dampingRatio = 0.68f,
         stiffness = Spring.StiffnessMedium
     )
     val gentle = spring<Float>(
-        dampingRatio = 0.78f,
+        dampingRatio = 0.84f,
         stiffness = Spring.StiffnessLow
     )
 }
 
 /**
- * Ambient liquid aurora background so translucent glass surfaces visibly refract soft light.
- * Optimized using a single lightweight Canvas with zero heavy bitmaps or allocations per frame.
+ * Optimized distorted ambient blur backdrop.
+ * Uses rotated, slowly morphing elliptical color lobes rendered on a single Canvas.
+ * On Android 12+ (API 31+), applies hardware-accelerated RenderEffect blur strictly to the
+ * background mesh layer (never blurring foreground text or cards) for a silky distorted glow.
  */
 @Composable
-fun AmbientAuroraBackground(
+fun AmbientBlurBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val glass = LocalGlassPalette.current
-    val transition = rememberInfiniteTransition(label = "aurora")
+    val palette = LocalLuxuryPalette.current
+    val transition = rememberInfiniteTransition(label = "distortedBlur")
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = (2 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 22000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "auroraPhase"
+        label = "blurPhase"
     )
+
+    val blurModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        Modifier
+            .fillMaxSize()
+            .blur(radius = 52.dp)
+    } else {
+        Modifier.fillMaxSize()
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(glass.background)
+            .background(palette.background)
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = blurModifier) {
             val w = size.width
             val h = size.height
-            val alphaScale = if (glass.isDark) 0.28f else 0.20f
+            val alpha = if (palette.isDark) 0.22f else 0.16f
 
-            // Orb 1: Cyan / Teal top-left drift
+            // Lobe 1: Distorted rotating champagne gold haze (top-left)
             val c1 = Offset(
-                x = w * (0.22f + 0.14f * cos(phase)),
-                y = h * (0.16f + 0.08f * sin(phase * 0.9f))
+                x = w * (0.20f + 0.10f * cos(phase)),
+                y = h * (0.14f + 0.06f * sin(phase * 1.1f))
             )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(LiquidCyan.copy(alpha = alphaScale), Color.Transparent),
-                    center = c1,
-                    radius = w * 0.72f
-                ),
-                radius = w * 0.72f,
-                center = c1
-            )
-
-            // Orb 2: Violet / Indigo center-right drift
-            val c2 = Offset(
-                x = w * (0.82f + 0.12f * sin(phase)),
-                y = h * (0.42f + 0.10f * cos(phase * 0.8f))
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(LiquidViolet.copy(alpha = alphaScale * 0.95f), Color.Transparent),
-                    center = c2,
-                    radius = w * 0.68f
-                ),
-                radius = w * 0.68f,
-                center = c2
-            )
-
-            // Orb 3: Emerald bottom-left glow
-            val c3 = Offset(
-                x = w * (0.28f + 0.16f * sin(phase + 1.4f)),
-                y = h * (0.86f + 0.07f * cos(phase + 0.6f))
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        (if (glass.isDark) LiquidEmerald else LiquidIndigo).copy(alpha = alphaScale * 0.75f),
-                        Color.Transparent
+            withTransform({
+                rotate(degrees = 24f + 16f * sin(phase), pivot = c1)
+                scale(scaleX = 1.35f + 0.15f * cos(phase), scaleY = 0.80f + 0.12f * sin(phase), pivot = c1)
+            }) {
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colors = listOf(palette.blurBlobPrimary.copy(alpha = alpha), Color.Transparent),
+                        center = c1,
+                        radius = w * 0.56f
                     ),
-                    center = c3,
-                    radius = w * 0.62f
-                ),
-                radius = w * 0.62f,
-                center = c3
+                    topLeft = Offset(c1.x - w * 0.56f, c1.y - w * 0.56f),
+                    size = Size(w * 1.12f, w * 1.12f)
+                )
+            }
+
+            // Lobe 2: Distorted velvet plum haze (center-right)
+            val c2 = Offset(
+                x = w * (0.86f + 0.09f * sin(phase * 0.9f)),
+                y = h * (0.44f + 0.08f * cos(phase))
             )
+            withTransform({
+                rotate(degrees = -32f + 18f * cos(phase * 0.8f), pivot = c2)
+                scale(scaleX = 0.88f + 0.14f * sin(phase), scaleY = 1.32f + 0.12f * cos(phase), pivot = c2)
+            }) {
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colors = listOf(palette.blurBlobSecondary.copy(alpha = alpha * 0.88f), Color.Transparent),
+                        center = c2,
+                        radius = w * 0.54f
+                    ),
+                    topLeft = Offset(c2.x - w * 0.54f, c2.y - w * 0.54f),
+                    size = Size(w * 1.08f, w * 1.08f)
+                )
+            }
+
+            // Lobe 3: Subtle deep emerald haze (bottom-left)
+            val c3 = Offset(
+                x = w * (0.28f + 0.12f * sin(phase + 1.6f)),
+                y = h * (0.86f + 0.05f * cos(phase + 0.8f))
+            )
+            withTransform({
+                rotate(degrees = 14f + 20f * sin(phase + 0.7f), pivot = c3)
+                scale(scaleX = 1.28f, scaleY = 0.78f, pivot = c3)
+            }) {
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colors = listOf(palette.blurBlobTertiary.copy(alpha = alpha * 0.75f), Color.Transparent),
+                        center = c3,
+                        radius = w * 0.50f
+                    ),
+                    topLeft = Offset(c3.x - w * 0.50f, c3.y - w * 0.50f),
+                    size = Size(w * 1.00f, w * 1.00f)
+                )
+            }
         }
         content()
     }
 }
 
 /**
- * Bouncy spring press modifier giving every interactive control tactile physical feedback.
+ * Tactile weighted press animation modifier for buttons, cards, and chips.
  */
-fun Modifier.liquidBounceClick(
+fun Modifier.luxuryBounceClick(
     enabled: Boolean = true,
-    pressedScale: Float = 0.94f,
+    pressedScale: Float = 0.96f,
     haptic: Boolean = true,
     onClick: () -> Unit
 ): Modifier = composed {
@@ -170,8 +192,8 @@ fun Modifier.liquidBounceClick(
     val hapticFeedback = LocalHapticFeedback.current
     val scale by animateFloatAsState(
         targetValue = if (isPressed && enabled) pressedScale else 1f,
-        animationSpec = LiquidSpring.bouncy,
-        label = "bounceScale"
+        animationSpec = LuxurySpring.weighted,
+        label = "luxuryBounce"
     )
     this
         .graphicsLayer {
@@ -191,112 +213,112 @@ fun Modifier.liquidBounceClick(
 }
 
 /**
- * Multi-layer iOS 27 Liquid Glass container:
- * - Translucent frosted gradient fill
- * - Diagonal specular rim highlight
- * - Subtle refractive inner sheen
- * - Lightweight ambient elevation
+ * Matte opaque luxury card container — NO glass effect, NO translucent white rim.
+ * Uses deep obsidian / crisp porcelain surfaces with fine satin hairline borders.
  */
 @Composable
-fun LiquidGlassCard(
+fun LuxuryCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 26.dp,
-    strong: Boolean = false,
+    cornerRadius: Dp = 22.dp,
+    elevated: Boolean = false,
     accentTint: Color? = null,
-    elevation: Dp = 10.dp,
-    contentPadding: PaddingValues = PaddingValues(18.dp),
+    elevation: Dp = 6.dp,
+    contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     val shape: Shape = RoundedCornerShape(cornerRadius)
-    val baseFill = if (strong) glass.glassFillStrong else glass.glassFill
-    val tintColor = accentTint?.copy(alpha = if (glass.isDark) 0.14f else 0.10f) ?: Color.Transparent
+    val baseSurface = if (elevated) palette.surfaceElevated else palette.surface
+    val borderColor = if (accentTint != null) {
+        accentTint.copy(alpha = if (palette.isDark) 0.42f else 0.36f)
+    } else {
+        palette.border
+    }
 
     Box(
         modifier = modifier
             .shadow(
                 elevation = elevation,
                 shape = shape,
-                ambientColor = if (glass.isDark) Color(0x66000000) else Color(0x1F1E293B),
-                spotColor = (accentTint ?: glass.accent).copy(alpha = if (glass.isDark) 0.22f else 0.14f)
+                ambientColor = if (palette.isDark) Color(0x80000000) else Color(0x181B1917),
+                spotColor = if (palette.isDark) Color(0x80000000) else Color(0x141B1917)
             )
             .clip(shape)
             .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        baseFill.copy(alpha = (baseFill.alpha + 0.08f).coerceAtMost(1f)),
-                        baseFill,
-                        tintColor.copy(alpha = (tintColor.alpha + 0.04f).coerceAtMost(0.35f))
-                    ),
-                    start = Offset.Zero,
-                    end = Offset(800f, 800f)
-                )
-            )
-            .drawWithContent {
-                drawContent()
-                // Top-left specular light refraction edge
-                val strokeWidth = 1.2.dp.toPx()
-                drawRoundRect(
-                    brush = Brush.linearGradient(
+                if (accentTint != null) {
+                    Brush.linearGradient(
                         colors = listOf(
-                            glass.glassSpecularRim,
-                            glass.glassBorder.copy(alpha = 0.28f),
-                            glass.glassSpecularRim.copy(alpha = 0.18f),
-                            glass.glassBorder.copy(alpha = 0.45f)
+                            baseSurface,
+                            baseSurface.copy(alpha = 0.99f)
                         ),
                         start = Offset.Zero,
-                        end = Offset(size.width, size.height)
-                    ),
-                    cornerRadius = CornerRadius(cornerRadius.toPx(), cornerRadius.toPx()),
-                    style = Stroke(width = strokeWidth)
-                )
-            }
+                        end = Offset(600f, 600f)
+                    )
+                } else {
+                    Brush.linearGradient(listOf(baseSurface, baseSurface))
+                }
+            )
+            .then(
+                if (accentTint != null) {
+                    Modifier.background(
+                        accentTint.copy(alpha = if (palette.isDark) 0.06f else 0.045f)
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .border(width = 1.dp, color = borderColor, shape = shape)
             .padding(contentPadding),
         content = content
     )
 }
 
 /**
- * Floating Liquid Glass primary action button with glowing gradient and bouncy spring feedback.
+ * Primary matte satin-gradient luxury button.
  */
 @Composable
-fun LiquidGlassButton(
+fun LuxuryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColors: List<Color> = listOf(LiquidCyan, LiquidIndigo),
-    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 15.dp),
+    containerColors: List<Color> = listOf(ChampagneGold, BurnishedGold),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 22.dp, vertical = 14.dp),
     content: @Composable RowScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(999.dp)
-    val glowColor = containerColors.firstOrNull() ?: LiquidCyan
+    val palette = LocalLuxuryPalette.current
+    val shape = RoundedCornerShape(16.dp)
+    val glowColor = containerColors.firstOrNull() ?: ChampagneGold
 
     Box(
         modifier = modifier
-            .heightIn(min = 52.dp)
-            .liquidBounceClick(enabled = enabled, pressedScale = 0.93f, onClick = onClick)
+            .heightIn(min = 50.dp)
+            .luxuryBounceClick(enabled = enabled, pressedScale = 0.96f, onClick = onClick)
             .shadow(
-                elevation = if (enabled) 16.dp else 4.dp,
+                elevation = if (enabled) 10.dp else 0.dp,
                 shape = shape,
-                ambientColor = glowColor.copy(alpha = 0.45f),
-                spotColor = glowColor.copy(alpha = 0.60f)
+                ambientColor = glowColor.copy(alpha = 0.25f),
+                spotColor = glowColor.copy(alpha = 0.35f)
             )
             .clip(shape)
             .background(
                 brush = if (enabled) {
                     Brush.horizontalGradient(containerColors)
                 } else {
-                    Brush.horizontalGradient(listOf(Color(0x40FFFFFF), Color(0x28FFFFFF)))
+                    Brush.horizontalGradient(
+                        listOf(
+                            palette.surfaceElevated,
+                            palette.surfaceElevated
+                        )
+                    )
                 }
             )
             .border(
                 width = 1.dp,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.65f),
-                        Color.White.copy(alpha = 0.18f)
-                    )
-                ),
+                color = if (enabled) {
+                    Color.White.copy(alpha = 0.16f)
+                } else {
+                    palette.border
+                },
                 shape = shape
             )
             .padding(contentPadding),
@@ -311,48 +333,53 @@ fun LiquidGlassButton(
 }
 
 /**
- * Selectable translucent Liquid Glass pill chip with animated border/tint and spring bounce.
+ * Refined matte pill chip with animated border and subtle accent fill.
  */
 @Composable
-fun LiquidGlassChip(
+fun LuxuryChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     accentColor: Color? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
     content: @Composable RowScope.() -> Unit
 ) {
-    val glass = LocalGlassPalette.current
-    val activeColor = accentColor ?: glass.accent
+    val palette = LocalLuxuryPalette.current
+    val activeColor = accentColor ?: palette.accent
     val bgColor by animateColorAsState(
         targetValue = if (selected) {
-            activeColor.copy(alpha = if (glass.isDark) 0.28f else 0.18f)
+            activeColor.copy(alpha = if (palette.isDark) 0.20f else 0.14f)
         } else {
-            glass.glassFill
+            palette.surfaceElevated
         },
-        animationSpec = tween(220),
+        animationSpec = tween(200),
         label = "chipBg"
     )
     val borderColor by animateColorAsState(
         targetValue = if (selected) {
             activeColor.copy(alpha = 0.85f)
         } else {
-            glass.glassBorder.copy(alpha = 0.55f)
+            palette.border
         },
-        animationSpec = tween(220),
+        animationSpec = tween(200),
         label = "chipBorder"
     )
 
     val shape = RoundedCornerShape(999.dp)
     Row(
         modifier = modifier
-            .liquidBounceClick(pressedScale = 0.92f, onClick = onClick)
+            .luxuryBounceClick(pressedScale = 0.95f, onClick = onClick)
             .clip(shape)
             .background(bgColor)
-            .border(width = if (selected) 1.4.dp else 1.dp, color = borderColor, shape = shape)
+            .border(width = if (selected) 1.2.dp else 1.dp, color = borderColor, shape = shape)
             .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )
 }
+
+/**
+ * Utility color helper for dark text on champagne gold buttons.
+ */
+val LuxuryOnGold: Color = MidnightInk

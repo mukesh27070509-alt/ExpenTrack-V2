@@ -54,12 +54,10 @@ import com.expentrak.app.data.ExpenseCategory
 import com.expentrak.app.data.HistoryFilter
 import com.expentrak.app.ui.ExpentrakUiState
 import com.expentrak.app.ui.ExpentrakViewModel
-import com.expentrak.app.ui.components.LiquidGlassCard
-import com.expentrak.app.ui.components.LiquidGlassChip
-import com.expentrak.app.ui.components.liquidBounceClick
-import com.expentrak.app.ui.theme.LiquidCyan
-import com.expentrak.app.ui.theme.LiquidViolet
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.components.LuxuryCard
+import com.expentrak.app.ui.components.LuxuryChip
+import com.expentrak.app.ui.components.luxuryBounceClick
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -71,7 +69,7 @@ fun HistoryScreen(
     viewModel: ExpentrakViewModel,
     modifier: Modifier = Modifier
 ) {
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     val searchQuery by viewModel.searchQuery.collectAsState()
     var editingExpense by remember { mutableStateOf<Expense?>(null) }
 
@@ -85,7 +83,7 @@ fun HistoryScreen(
             modifier = Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 128.dp),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
@@ -93,17 +91,17 @@ fun HistoryScreen(
                     Text(
                         text = "History",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                     Text(
-                        text = "Every expense, organized privately on-device",
+                        text = "Every expense, organized privately by Aurelia",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = glass.textSecondary
+                        color = palette.textSecondary
                     )
                 }
             }
 
-            // 4 Period Filter Options: Today, This week, This month, Overall
+            // 4 Period Filter Options
             item {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -111,16 +109,16 @@ fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HistoryFilter.entries.forEach { filter ->
-                        LiquidGlassChip(
+                        LuxuryChip(
                             selected = uiState.historyFilter == filter,
-                            accentColor = LiquidCyan,
+                            accentColor = palette.accent,
                             onClick = { viewModel.selectHistoryFilter(filter) },
                             contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
                         ) {
                             Text(
                                 text = filter.label,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = glass.textPrimary,
+                                color = palette.textPrimary,
                                 maxLines = 1
                             )
                         }
@@ -128,13 +126,13 @@ fun HistoryScreen(
                 }
             }
 
-            // Total Spent Hero Glass Card
+            // Total Spent Hero Card
             item {
-                LiquidGlassCard(
-                    cornerRadius = 28.dp,
-                    strong = true,
-                    accentTint = LiquidCyan,
-                    elevation = 14.dp,
+                LuxuryCard(
+                    cornerRadius = 24.dp,
+                    elevated = true,
+                    accentTint = palette.accent,
+                    elevation = 8.dp,
                     contentPadding = PaddingValues(22.dp)
                 ) {
                     Column(
@@ -143,8 +141,8 @@ fun HistoryScreen(
                     ) {
                         Text(
                             text = "TOTAL SPENT • ${uiState.historyFilter.label.uppercase(Locale.ROOT)}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = glass.textSecondary
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = palette.textSecondary
                         )
                         AnimatedContent(
                             targetState = ExpentrakViewModel.formatCurrency(uiState.currencySymbol, uiState.historyTotal),
@@ -154,13 +152,13 @@ fun HistoryScreen(
                             Text(
                                 text = formatted,
                                 style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-                                color = glass.textPrimary
+                                color = palette.textPrimary
                             )
                         }
                         Text(
                             text = "${uiState.filteredHistory.size} transaction${if (uiState.filteredHistory.size == 1) "" else "s"}",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = glass.accent
+                            color = palette.accent
                         )
                     }
                 }
@@ -168,10 +166,10 @@ fun HistoryScreen(
 
             // Search bar
             item {
-                LiquidGlassCard(
-                    cornerRadius = 20.dp,
+                LuxuryCard(
+                    cornerRadius = 16.dp,
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp),
-                    elevation = 4.dp
+                    elevation = 2.dp
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -181,22 +179,22 @@ fun HistoryScreen(
                         Icon(
                             imageVector = Icons.Rounded.Search,
                             contentDescription = null,
-                            tint = glass.textTertiary,
+                            tint = palette.textTertiary,
                             modifier = Modifier.size(18.dp)
                         )
                         BasicTextField(
                             value = searchQuery,
                             onValueChange = viewModel::updateSearchQuery,
                             singleLine = true,
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = glass.textPrimary),
-                            cursorBrush = SolidColor(glass.accent),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.textPrimary),
+                            cursorBrush = SolidColor(palette.accent),
                             modifier = Modifier.weight(1f),
                             decorationBox = { inner ->
                                 if (searchQuery.isEmpty()) {
                                     Text(
-                                        text = "Search merchant, category or UPI app…",
+                                        text = "Search meal, merchant, category or UPI…",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = glass.textTertiary
+                                        color = palette.textTertiary
                                     )
                                 }
                                 inner()
@@ -206,10 +204,10 @@ fun HistoryScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = "Clear search",
-                                tint = glass.textSecondary,
+                                tint = palette.textSecondary,
                                 modifier = Modifier
                                     .size(18.dp)
-                                    .liquidBounceClick(onClick = { viewModel.updateSearchQuery("") })
+                                    .luxuryBounceClick(onClick = { viewModel.updateSearchQuery("") })
                             )
                         }
                     }
@@ -219,8 +217,8 @@ fun HistoryScreen(
             // Empty State or Transaction Items
             if (uiState.filteredHistory.isEmpty()) {
                 item {
-                    LiquidGlassCard(
-                        cornerRadius = 24.dp,
+                    LuxuryCard(
+                        cornerRadius = 20.dp,
                         contentPadding = PaddingValues(28.dp)
                     ) {
                         Column(
@@ -231,12 +229,12 @@ fun HistoryScreen(
                             Text(
                                 text = "No expenses for ${uiState.historyFilter.label.lowercase(Locale.ROOT)}",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = glass.textPrimary
+                                color = palette.textPrimary
                             )
                             Text(
-                                text = "Head to Home to log an expense or connect GPay/UPI auto-capture.",
+                                text = "Log an expense on Home or tell Aurelia in chat.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = glass.textSecondary
+                                color = palette.textSecondary
                             )
                         }
                     }
@@ -254,21 +252,21 @@ fun HistoryScreen(
         }
     }
 
-    // Re-categorize Dialog (also trains the on-device AI!)
+    // Re-categorize Dialog (also teaches Aurelia!)
     editingExpense?.let { expense ->
         AlertDialog(
             onDismissRequest = { editingExpense = null },
-            containerColor = glass.background,
+            containerColor = palette.surface,
             title = {
                 Column {
                     Text(
                         text = "Change Category",
-                        color = glass.textPrimary,
+                        color = palette.textPrimary,
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        text = "Your on-device AI will learn this choice",
-                        color = glass.textSecondary,
+                        text = "Aurelia will remember your preference",
+                        color = palette.textSecondary,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -279,7 +277,7 @@ fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ExpenseCategory.entries.forEach { cat ->
-                        LiquidGlassChip(
+                        LuxuryChip(
                             selected = cat == expense.category,
                             accentColor = cat.color,
                             onClick = {
@@ -289,7 +287,7 @@ fun HistoryScreen(
                         ) {
                             Text(
                                 text = cat.label,
-                                color = glass.textPrimary,
+                                color = palette.textPrimary,
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -298,7 +296,7 @@ fun HistoryScreen(
             },
             confirmButton = {
                 TextButton(onClick = { editingExpense = null }) {
-                    Text("Close", color = glass.accent)
+                    Text("Close", color = palette.accent)
                 }
             }
         )
@@ -312,17 +310,17 @@ private fun ExpenseHistoryRow(
     onTap: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     val dateFormat = remember { SimpleDateFormat("dd MMM • hh:mm a", Locale.getDefault()) }
 
-    LiquidGlassCard(
-        cornerRadius = 22.dp,
+    LuxuryCard(
+        cornerRadius = 18.dp,
         accentTint = expense.category.color,
-        elevation = 6.dp,
+        elevation = 3.dp,
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .liquidBounceClick(pressedScale = 0.97f, onClick = onTap)
+            .luxuryBounceClick(pressedScale = 0.98f, onClick = onTap)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -333,14 +331,14 @@ private fun ExpenseHistoryRow(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(expense.category.color.copy(alpha = 0.22f)),
+                    .background(expense.category.color.copy(alpha = 0.20f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = expense.category.icon,
                     contentDescription = expense.category.label,
                     tint = expense.category.color,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(21.dp)
                 )
             }
 
@@ -348,7 +346,7 @@ private fun ExpenseHistoryRow(
                 Text(
                     text = expense.note.ifBlank { expense.category.label },
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = glass.textPrimary,
+                    color = palette.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -364,27 +362,27 @@ private fun ExpenseHistoryRow(
                     Text(
                         text = "• ${expense.paymentSource.label}",
                         style = MaterialTheme.typography.labelMedium,
-                        color = glass.textTertiary
+                        color = palette.textTertiary
                     )
                     if (expense.aiCategorized) {
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(999.dp))
-                                .background(LiquidViolet.copy(alpha = 0.20f))
+                                .background(palette.accent.copy(alpha = 0.16f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = "AI organized",
-                                tint = LiquidViolet,
+                                contentDescription = "Aurelia organized",
+                                tint = palette.accent,
                                 modifier = Modifier.size(10.dp)
                             )
                             Text(
-                                text = "AI",
+                                text = "Aurelia",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = LiquidViolet
+                                color = palette.accent
                             )
                         }
                     }
@@ -393,7 +391,7 @@ private fun ExpenseHistoryRow(
                 Text(
                     text = dateFormat.format(Date(expense.timestamp)),
                     style = MaterialTheme.typography.labelMedium,
-                    color = glass.textTertiary
+                    color = palette.textTertiary
                 )
             }
 
@@ -401,7 +399,7 @@ private fun ExpenseHistoryRow(
                 Text(
                     text = ExpentrakViewModel.formatCurrency(currencySymbol, expense.amount),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = glass.textPrimary
+                    color = palette.textPrimary
                 )
                 IconButton(
                     onClick = onDelete,
@@ -410,7 +408,7 @@ private fun ExpenseHistoryRow(
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
                         contentDescription = "Delete expense",
-                        tint = glass.textTertiary,
+                        tint = palette.textTertiary,
                         modifier = Modifier.size(17.dp)
                     )
                 }

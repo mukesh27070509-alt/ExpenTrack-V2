@@ -23,18 +23,18 @@ enum class ExpenseCategory(
     val icon: ImageVector,
     val color: Color
 ) {
-    FOOD("Food", Icons.Rounded.Restaurant, Color(0xFFFB7185)),
-    GROCERIES("Groceries", Icons.Rounded.LocalGroceryStore, Color(0xFF34D399)),
-    TRANSPORT("Transport", Icons.Rounded.DirectionsCar, Color(0xFF38BDF8)),
-    SHOPPING("Shopping", Icons.Rounded.ShoppingBag, Color(0xFFA855F7)),
-    BILLS("Bills", Icons.Rounded.ReceiptLong, Color(0xFFFBBF24)),
-    ENTERTAINMENT("Fun", Icons.Rounded.Movie, Color(0xFFF472B6)),
-    HEALTH("Health", Icons.Rounded.MedicalServices, Color(0xFF2DD4BF)),
-    TRAVEL("Travel", Icons.Rounded.Flight, Color(0xFF60A5FA)),
-    SUBSCRIPTIONS("Subs", Icons.Rounded.Subscriptions, Color(0xFF818CF8)),
-    EDUCATION("Education", Icons.Rounded.School, Color(0xFFF59E0B)),
-    SALARY_TRANSFER("Transfer", Icons.Rounded.AccountBalanceWallet, Color(0xFF94A3B8)),
-    OTHERS("Others", Icons.Rounded.Category, Color(0xFF64748B));
+    FOOD("Food", Icons.Rounded.Restaurant, Color(0xFFD9737C)),
+    GROCERIES("Groceries", Icons.Rounded.LocalGroceryStore, Color(0xFF39A87E)),
+    TRANSPORT("Transport", Icons.Rounded.DirectionsCar, Color(0xFF5398B8)),
+    SHOPPING("Shopping", Icons.Rounded.ShoppingBag, Color(0xFF9C72C4)),
+    BILLS("Bills", Icons.Rounded.ReceiptLong, Color(0xFFD4AF6A)),
+    ENTERTAINMENT("Fun", Icons.Rounded.Movie, Color(0xFFC978A4)),
+    HEALTH("Health", Icons.Rounded.MedicalServices, Color(0xFF3D9C94)),
+    TRAVEL("Travel", Icons.Rounded.Flight, Color(0xFF6B8CC9)),
+    SUBSCRIPTIONS("Subs", Icons.Rounded.Subscriptions, Color(0xFF837DC4)),
+    EDUCATION("Education", Icons.Rounded.School, Color(0xFFC99142)),
+    SALARY_TRANSFER("Transfer", Icons.Rounded.AccountBalanceWallet, Color(0xFF8C929C)),
+    OTHERS("Others", Icons.Rounded.Category, Color(0xFF7A7368));
 
     companion object {
         fun fromName(name: String): ExpenseCategory =

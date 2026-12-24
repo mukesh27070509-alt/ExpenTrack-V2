@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -51,7 +50,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -61,19 +59,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.expentrak.app.data.ExpenseCategory
 import com.expentrak.app.data.PaymentSource
-import com.expentrak.app.sync.UpiIntentHelper
 import com.expentrak.app.ui.ExpentrakUiState
 import com.expentrak.app.ui.ExpentrakViewModel
-import com.expentrak.app.ui.components.LiquidGlassButton
-import com.expentrak.app.ui.components.LiquidGlassCard
-import com.expentrak.app.ui.components.LiquidGlassChip
-import com.expentrak.app.ui.components.LiquidSpring
-import com.expentrak.app.ui.components.liquidBounceClick
-import com.expentrak.app.ui.theme.LiquidCyan
-import com.expentrak.app.ui.theme.LiquidEmerald
-import com.expentrak.app.ui.theme.LiquidIndigo
-import com.expentrak.app.ui.theme.LiquidViolet
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.components.LuxuryButton
+import com.expentrak.app.ui.components.LuxuryCard
+import com.expentrak.app.ui.components.LuxuryChip
+import com.expentrak.app.ui.components.LuxurySpring
+import com.expentrak.app.ui.components.luxuryBounceClick
+import com.expentrak.app.ui.theme.BurnishedGold
+import com.expentrak.app.ui.theme.ChampagneGold
+import com.expentrak.app.ui.theme.GPayBlue
+import com.expentrak.app.ui.theme.GPayGreen
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
+import com.expentrak.app.ui.theme.MidnightInk
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -81,10 +79,10 @@ fun HomeScreen(
     uiState: ExpentrakUiState,
     viewModel: ExpentrakViewModel,
     onOpenPaymentsSheet: () -> Unit,
+    onOpenGPaySheet: (amount: String, note: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val glass = LocalGlassPalette.current
-    val context = LocalContext.current
+    val palette = LocalLuxuryPalette.current
     val focusManager = LocalFocusManager.current
 
     var amountText by remember { mutableStateOf("") }
@@ -108,8 +106,8 @@ fun HomeScreen(
     val canSave = amountValue > 0.0
 
     val savePulse by animateFloatAsState(
-        targetValue = if (canSave) 1f else 0.96f,
-        animationSpec = LiquidSpring.bouncy,
+        targetValue = if (canSave) 1f else 0.98f,
+        animationSpec = LuxurySpring.weighted,
         label = "saveBtnScale"
     )
 
@@ -125,10 +123,10 @@ fun HomeScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
-                .padding(top = 12.dp, bottom = 128.dp),
+                .padding(top = 12.dp, bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Top bar with floating liquid glass utility buttons
+            // Top bar with refined utility buttons
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -138,48 +136,51 @@ fun HomeScreen(
                     Text(
                         text = "Expentrak",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                     Text(
                         text = "Budget Left: ${ExpentrakViewModel.formatCurrency(uiState.currencySymbol, uiState.budgetLeft)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (uiState.budgetLeft < 0) glass.danger else glass.positive
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = if (uiState.budgetLeft < 0) palette.danger else palette.positive
                     )
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LiquidGlassCard(
-                        cornerRadius = 999.dp,
-                        contentPadding = PaddingValues(11.dp),
-                        modifier = Modifier.liquidBounceClick(onClick = onOpenPaymentsSheet)
+                    LuxuryCard(
+                        cornerRadius = 14.dp,
+                        contentPadding = PaddingValues(10.dp),
+                        elevation = 2.dp,
+                        modifier = Modifier.luxuryBounceClick(onClick = onOpenPaymentsSheet)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Link,
                             contentDescription = "Connect UPI or Bank",
-                            tint = glass.accent,
+                            tint = palette.accent,
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    LiquidGlassCard(
-                        cornerRadius = 999.dp,
-                        contentPadding = PaddingValues(11.dp),
-                        modifier = Modifier.liquidBounceClick(onClick = { viewModel.toggleTheme() })
+                    LuxuryCard(
+                        cornerRadius = 14.dp,
+                        contentPadding = PaddingValues(10.dp),
+                        elevation = 2.dp,
+                        modifier = Modifier.luxuryBounceClick(onClick = { viewModel.toggleTheme() })
                     ) {
                         Icon(
                             imageVector = if (uiState.darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                             contentDescription = "Toggle theme",
-                            tint = glass.textPrimary,
+                            tint = palette.textPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
             }
 
-            // Natural-language On-Device AI Quick Entry Bar
-            LiquidGlassCard(
-                cornerRadius = 22.dp,
-                accentTint = LiquidViolet,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+            // Aurelia Quick Entry Bar
+            LuxuryCard(
+                cornerRadius = 18.dp,
+                accentTint = palette.accent,
+                elevation = 4.dp,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -189,28 +190,35 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = null,
-                        tint = LiquidViolet,
+                        tint = palette.accent,
                         modifier = Modifier.size(18.dp)
                     )
                     BasicTextField(
                         value = quickAiText,
                         onValueChange = { quickAiText = it },
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = glass.textPrimary),
-                        cursorBrush = SolidColor(glass.accent),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.textPrimary),
+                        cursorBrush = SolidColor(palette.accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(
                             onDone = {
                                 val parsed = viewModel.parseQuickNaturalLanguage(quickAiText)
                                 if (parsed != null) {
-                                    viewModel.saveExpense(
-                                        amount = parsed.amount,
-                                        category = parsed.prediction.category,
-                                        note = parsed.note,
-                                        source = selectedSource,
-                                        aiCategorized = true,
-                                        aiConfidence = parsed.prediction.confidence
-                                    )
+                                    if (parsed.isPaymentIntent) {
+                                        onOpenGPaySheet(
+                                            if (parsed.amount % 1.0 == 0.0) parsed.amount.toInt().toString() else parsed.amount.toString(),
+                                            parsed.note
+                                        )
+                                    } else {
+                                        viewModel.saveExpense(
+                                            amount = parsed.amount,
+                                            category = parsed.prediction.category,
+                                            note = parsed.note,
+                                            source = selectedSource,
+                                            aiCategorized = true,
+                                            aiConfidence = parsed.prediction.confidence
+                                        )
+                                    }
                                     quickAiText = ""
                                     focusManager.clearFocus()
                                 }
@@ -220,9 +228,9 @@ fun HomeScreen(
                         decorationBox = { inner ->
                             if (quickAiText.isEmpty()) {
                                 Text(
-                                    text = "AI quick add: \"250 Starbucks coffee\"",
+                                    text = "Aurelia quick add: \"250 chicken briyani\"",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = glass.textTertiary,
+                                    color = palette.textTertiary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -235,21 +243,28 @@ fun HomeScreen(
                         enter = scaleIn() + fadeIn(),
                         exit = scaleOut() + fadeOut()
                     ) {
-                        LiquidGlassChip(
+                        LuxuryChip(
                             selected = true,
-                            accentColor = LiquidViolet,
+                            accentColor = palette.accent,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             onClick = {
                                 val parsed = viewModel.parseQuickNaturalLanguage(quickAiText)
                                 if (parsed != null) {
-                                    viewModel.saveExpense(
-                                        amount = parsed.amount,
-                                        category = parsed.prediction.category,
-                                        note = parsed.note,
-                                        source = selectedSource,
-                                        aiCategorized = true,
-                                        aiConfidence = parsed.prediction.confidence
-                                    )
+                                    if (parsed.isPaymentIntent) {
+                                        onOpenGPaySheet(
+                                            if (parsed.amount % 1.0 == 0.0) parsed.amount.toInt().toString() else parsed.amount.toString(),
+                                            parsed.note
+                                        )
+                                    } else {
+                                        viewModel.saveExpense(
+                                            amount = parsed.amount,
+                                            category = parsed.prediction.category,
+                                            note = parsed.note,
+                                            source = selectedSource,
+                                            aiCategorized = true,
+                                            aiConfidence = parsed.prediction.confidence
+                                        )
+                                    }
                                     quickAiText = ""
                                     focusManager.clearFocus()
                                 }
@@ -258,7 +273,7 @@ fun HomeScreen(
                             Text(
                                 text = "Add",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = glass.textPrimary
+                                color = palette.textPrimary
                             )
                         }
                     }
@@ -266,12 +281,12 @@ fun HomeScreen(
             }
 
             // Hero Amount Input Card
-            LiquidGlassCard(
-                cornerRadius = 30.dp,
-                strong = true,
-                accentTint = effectiveCategory.color,
-                elevation = 16.dp,
-                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 22.dp)
+            LuxuryCard(
+                cornerRadius = 24.dp,
+                elevated = true,
+                accentTint = palette.accent,
+                elevation = 8.dp,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 22.dp)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -280,8 +295,11 @@ fun HomeScreen(
                 ) {
                     Text(
                         text = "HOW MUCH DID YOU SPEND?",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = glass.textSecondary
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            letterSpacing = 1.0.sp,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = palette.textSecondary
                     )
 
                     Row(
@@ -293,7 +311,7 @@ fun HomeScreen(
                             text = uiState.currencySymbol,
                             style = MaterialTheme.typography.displayMedium.copy(
                                 fontWeight = FontWeight.Bold,
-                                color = effectiveCategory.color
+                                color = palette.accent
                             )
                         )
                         Spacer(Modifier.size(6.dp))
@@ -307,10 +325,10 @@ fun HomeScreen(
                             },
                             singleLine = true,
                             textStyle = MaterialTheme.typography.displayLarge.copy(
-                                color = glass.textPrimary,
+                                color = palette.textPrimary,
                                 fontSize = 46.sp
                             ),
-                            cursorBrush = SolidColor(effectiveCategory.color),
+                            cursorBrush = SolidColor(palette.accent),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Decimal,
                                 imeAction = ImeAction.Next
@@ -321,7 +339,7 @@ fun HomeScreen(
                                         Text(
                                             text = "0",
                                             style = MaterialTheme.typography.displayLarge.copy(
-                                                color = glass.textTertiary.copy(alpha = 0.55f),
+                                                color = palette.textTertiary.copy(alpha = 0.45f),
                                                 fontSize = 46.sp
                                             )
                                         )
@@ -338,7 +356,7 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf("50", "100", "250", "500", "1000").forEach { quick ->
-                            LiquidGlassChip(
+                            LuxuryChip(
                                 selected = amountText == quick,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                 onClick = { amountText = quick }
@@ -346,15 +364,15 @@ fun HomeScreen(
                                 Text(
                                     text = "${uiState.currencySymbol}$quick",
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = glass.textPrimary
+                                    color = palette.textPrimary
                                 )
                             }
                         }
                     }
 
-                    // Note / merchant field with live On-Device AI badge
-                    LiquidGlassCard(
-                        cornerRadius = 18.dp,
+                    // Note / merchant field with live Aurelia AI badge
+                    LuxuryCard(
+                        cornerRadius = 14.dp,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                         elevation = 0.dp
                     ) {
@@ -365,17 +383,17 @@ fun HomeScreen(
                                 if (it.isBlank()) manualCategoryOverride = false
                             },
                             singleLine = true,
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = glass.textPrimary),
-                            cursorBrush = SolidColor(glass.accent),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.textPrimary),
+                            cursorBrush = SolidColor(palette.accent),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             modifier = Modifier.fillMaxWidth(),
                             decorationBox = { inner ->
                                 if (noteText.isEmpty()) {
                                     Text(
-                                        text = "What was it for? (e.g. Swiggy, Uber, Milk)",
+                                        text = "What was it for? (e.g. Fried rice, Dosa, Briyani)",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = glass.textTertiary
+                                        color = palette.textTertiary
                                     )
                                 }
                                 inner()
@@ -383,7 +401,7 @@ fun HomeScreen(
                         )
                     }
 
-                    // Live AI prediction pill
+                    // Live Aurelia prediction pill
                     AnimatedVisibility(visible = noteText.isNotBlank()) {
                         Row(
                             modifier = Modifier
@@ -400,9 +418,9 @@ fun HomeScreen(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "AI suggests ${aiPrediction.category.label} • ${(aiPrediction.confidence * 100).toInt()}% • ${aiPrediction.reason}",
+                                text = "Aurelia: ${aiPrediction.category.label} • ${(aiPrediction.confidence * 100).toInt()}% • ${aiPrediction.reason}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = glass.textPrimary,
+                                color = palette.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -411,7 +429,7 @@ fun HomeScreen(
                 }
             }
 
-            // Adaptive Category Grid (auto adjusts 3 or 4 columns for every phone width)
+            // Adaptive Category Grid
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -420,7 +438,7 @@ fun HomeScreen(
                 Text(
                     text = "Choose Category",
                     style = MaterialTheme.typography.titleLarge,
-                    color = glass.textPrimary
+                    color = palette.textPrimary
                 )
                 Text(
                     text = effectiveCategory.label,
@@ -440,15 +458,15 @@ fun HomeScreen(
                         ) {
                             rowItems.forEach { category ->
                                 val isSelected = category == effectiveCategory
-                                LiquidGlassCard(
-                                    cornerRadius = 20.dp,
-                                    strong = isSelected,
+                                LuxuryCard(
+                                    cornerRadius = 16.dp,
+                                    elevated = isSelected,
                                     accentTint = if (isSelected) category.color else null,
-                                    elevation = if (isSelected) 12.dp else 4.dp,
+                                    elevation = if (isSelected) 6.dp else 1.dp,
                                     contentPadding = PaddingValues(vertical = 12.dp, horizontal = 6.dp),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .liquidBounceClick(pressedScale = 0.91f) {
+                                        .luxuryBounceClick(pressedScale = 0.94f) {
                                             selectedCategory = category
                                             manualCategoryOverride = true
                                         }
@@ -464,7 +482,7 @@ fun HomeScreen(
                                                 .clip(CircleShape)
                                                 .background(
                                                     category.color.copy(
-                                                        alpha = if (isSelected) 0.30f else 0.16f
+                                                        alpha = if (isSelected) 0.28f else 0.14f
                                                     )
                                                 ),
                                             contentAlignment = Alignment.Center
@@ -481,7 +499,7 @@ fun HomeScreen(
                                             style = MaterialTheme.typography.labelMedium.copy(
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                             ),
-                                            color = if (isSelected) glass.textPrimary else glass.textSecondary,
+                                            color = if (isSelected) palette.textPrimary else palette.textSecondary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -496,11 +514,11 @@ fun HomeScreen(
                 }
             }
 
-            // Payment Method Row (Quick GPay / UPI / Cash tagging)
+            // Payment Source Row
             Text(
                 text = "Payment Source",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = glass.textPrimary
+                color = palette.textPrimary
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -513,21 +531,21 @@ fun HomeScreen(
                     PaymentSource.PAYTM,
                     PaymentSource.BHIM
                 ).forEach { source ->
-                    LiquidGlassChip(
+                    LuxuryChip(
                         selected = selectedSource == source,
-                        accentColor = LiquidCyan,
+                        accentColor = palette.accent,
                         onClick = { selectedSource = source }
                     ) {
                         Text(
                             text = source.label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = glass.textPrimary
+                            color = palette.textPrimary
                         )
                     }
                 }
             }
 
-            // Floating Save Button + Quick UPI Launch Button
+            // Save Expense + Direct Google Pay Button
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -536,9 +554,9 @@ fun HomeScreen(
                         scaleX = savePulse
                         scaleY = savePulse
                     },
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                LiquidGlassButton(
+                LuxuryButton(
                     onClick = {
                         viewModel.saveExpense(
                             amount = amountValue,
@@ -554,43 +572,42 @@ fun HomeScreen(
                         focusManager.clearFocus()
                     },
                     enabled = canSave,
-                    containerColors = listOf(LiquidCyan, LiquidIndigo),
+                    containerColors = listOf(ChampagneGold, BurnishedGold),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Check,
                         contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
+                        tint = if (canSave) MidnightInk else palette.textTertiary,
+                        modifier = Modifier.size(19.dp)
                     )
                     Text(
                         text = if (canSave) "Save Expense" else "Enter Amount",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White
+                        color = if (canSave) MidnightInk else palette.textTertiary
                     )
                 }
 
-                LiquidGlassButton(
+                LuxuryButton(
                     onClick = {
-                        UpiIntentHelper.launchUpiApp(
-                            context = context,
-                            amount = if (amountValue > 0) amountValue else null,
-                            note = noteText.ifBlank { effectiveCategory.label }
+                        onOpenGPaySheet(
+                            amountText,
+                            noteText.ifBlank { effectiveCategory.label }
                         )
                     },
-                    containerColors = listOf(LiquidEmerald, LiquidCyan),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 15.dp)
+                    containerColors = listOf(GPayBlue, GPayGreen),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.QrCode2,
-                        contentDescription = "Pay via UPI app",
-                        tint = Color(0xFF041421),
-                        modifier = Modifier.size(20.dp)
+                        contentDescription = "Pay directly with Google Pay",
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp)
                     )
                     Text(
-                        text = "UPI",
+                        text = "GPay",
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = Color(0xFF041421)
+                        color = Color.White
                     )
                 }
             }

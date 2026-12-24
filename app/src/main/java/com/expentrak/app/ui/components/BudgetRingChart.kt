@@ -19,11 +19,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.expentrak.app.ui.theme.LiquidCyan
-import com.expentrak.app.ui.theme.LiquidEmerald
-import com.expentrak.app.ui.theme.LiquidRose
-import com.expentrak.app.ui.theme.LiquidViolet
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.theme.BurnishedGold
+import com.expentrak.app.ui.theme.ChampagneGold
+import com.expentrak.app.ui.theme.CrimsonRose
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
+import com.expentrak.app.ui.theme.RoyalEmerald
+import com.expentrak.app.ui.theme.VelvetPlum
 
 @Composable
 fun BudgetRingChart(
@@ -32,26 +33,26 @@ fun BudgetRingChart(
     modifier: Modifier = Modifier,
     size: Dp = 152.dp
 ) {
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     val ratio = if (budget > 0.0) (spent / budget).toFloat().coerceIn(0f, 1f) else 0f
     val overBudget = budget > 0.0 && spent > budget
     val animatedSweep by animateFloatAsState(
         targetValue = ratio * 360f,
-        animationSpec = LiquidSpring.gentle,
+        animationSpec = LuxurySpring.gentle,
         label = "budgetRingSweep"
     )
     val percent = if (budget > 0.0) ((spent / budget) * 100).toInt() else 0
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(size)) {
-            val stroke = 14.dp.toPx()
+            val stroke = 13.dp.toPx()
             val inset = stroke / 2f
             val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
             val topLeft = Offset(inset, inset)
 
-            // Frosted glass track
+            // Matte hairline ring track
             drawArc(
-                color = glass.textPrimary.copy(alpha = if (glass.isDark) 0.12f else 0.08f),
+                color = palette.border,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -60,11 +61,11 @@ fun BudgetRingChart(
                 style = Stroke(width = stroke, cap = StrokeCap.Round)
             )
 
-            // Liquid gradient progress arc
+            // Champagne Gold / Emerald luxury progress arc
             val arcColors = if (overBudget) {
-                listOf(LiquidRose, LiquidViolet)
+                listOf(CrimsonRose, VelvetPlum)
             } else {
-                listOf(LiquidEmerald, LiquidCyan, LiquidViolet)
+                listOf(RoyalEmerald, ChampagneGold, BurnishedGold)
             }
             if (animatedSweep > 0.5f) {
                 drawArc(
@@ -83,12 +84,12 @@ fun BudgetRingChart(
             Text(
                 text = "$percent%",
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (overBudget) glass.danger else glass.textPrimary
+                color = if (overBudget) palette.danger else palette.textPrimary
             )
             Text(
                 text = if (overBudget) "over" else "used",
                 style = MaterialTheme.typography.labelMedium,
-                color = glass.textSecondary
+                color = palette.textSecondary
             )
         }
     }

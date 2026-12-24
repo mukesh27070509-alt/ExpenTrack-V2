@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -44,17 +43,18 @@ import com.expentrak.app.ui.ExpentrakUiState
 import com.expentrak.app.ui.ExpentrakViewModel
 import com.expentrak.app.ui.components.BudgetRingChart
 import com.expentrak.app.ui.components.CategoryDonutSection
-import com.expentrak.app.ui.components.LiquidGlassButton
-import com.expentrak.app.ui.components.LiquidGlassCard
-import com.expentrak.app.ui.components.LiquidGlassChip
+import com.expentrak.app.ui.components.LuxuryButton
+import com.expentrak.app.ui.components.LuxuryCard
+import com.expentrak.app.ui.components.LuxuryChip
 import com.expentrak.app.ui.components.WeeklySpendBarChart
-import com.expentrak.app.ui.theme.LiquidAmber
-import com.expentrak.app.ui.theme.LiquidCyan
-import com.expentrak.app.ui.theme.LiquidEmerald
-import com.expentrak.app.ui.theme.LiquidIndigo
-import com.expentrak.app.ui.theme.LiquidRose
-import com.expentrak.app.ui.theme.LiquidViolet
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.theme.BurnishedGold
+import com.expentrak.app.ui.theme.ChampagneGold
+import com.expentrak.app.ui.theme.CrimsonRose
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
+import com.expentrak.app.ui.theme.MidnightInk
+import com.expentrak.app.ui.theme.RoyalEmerald
+import com.expentrak.app.ui.theme.SapphireTeal
+import com.expentrak.app.ui.theme.WarmAmber
 
 @Composable
 fun AnalysisScreen(
@@ -62,7 +62,7 @@ fun AnalysisScreen(
     viewModel: ExpentrakViewModel,
     modifier: Modifier = Modifier
 ) {
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     var showBudgetDialog by remember { mutableStateOf(false) }
 
     Box(
@@ -77,7 +77,7 @@ fun AnalysisScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
-                .padding(top = 12.dp, bottom = 128.dp),
+                .padding(top = 12.dp, bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
@@ -89,39 +89,39 @@ fun AnalysisScreen(
                     Text(
                         text = "Analysis",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                     Text(
-                        text = "Your monthly balance & on-device AI",
+                        text = "Your monthly balance & Aurelia insights",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = glass.textSecondary
+                        color = palette.textSecondary
                     )
                 }
-                LiquidGlassChip(
+                LuxuryChip(
                     selected = true,
-                    accentColor = LiquidCyan,
+                    accentColor = palette.accent,
                     onClick = { showBudgetDialog = true }
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
                         contentDescription = null,
-                        tint = glass.accent,
+                        tint = palette.accent,
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
                         text = "Budget",
                         style = MaterialTheme.typography.labelLarge,
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                 }
             }
 
-            // Hero "Budget Left" + Total Spent Card
-            LiquidGlassCard(
-                cornerRadius = 30.dp,
-                strong = true,
-                accentTint = if (uiState.budgetLeft < 0) LiquidRose else LiquidEmerald,
-                elevation = 16.dp,
+            // Hero "Budget Left" Card
+            LuxuryCard(
+                cornerRadius = 24.dp,
+                elevated = true,
+                accentTint = if (uiState.budgetLeft < 0) CrimsonRose else palette.accent,
+                elevation = 8.dp,
                 contentPadding = PaddingValues(22.dp)
             ) {
                 Row(
@@ -136,23 +136,23 @@ fun AnalysisScreen(
                         Text(
                             text = "BUDGET LEFT",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (uiState.budgetLeft < 0) glass.danger else glass.positive
+                            color = if (uiState.budgetLeft < 0) palette.danger else palette.positive
                         )
                         Text(
                             text = ExpentrakViewModel.formatCurrency(uiState.currencySymbol, uiState.budgetLeft),
                             style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (uiState.budgetLeft < 0) glass.danger else glass.textPrimary
+                            color = if (uiState.budgetLeft < 0) palette.danger else palette.textPrimary
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
                                 text = "Spent this month: ${ExpentrakViewModel.formatCurrency(uiState.currencySymbol, uiState.monthSpent)}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = glass.textSecondary
+                                color = palette.textSecondary
                             )
                             Text(
                                 text = "Monthly budget: ${ExpentrakViewModel.formatCurrency(uiState.currencySymbol, uiState.monthlyBudget)}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = glass.textTertiary
+                                color = palette.textTertiary
                             )
                         }
                     }
@@ -170,51 +170,51 @@ fun AnalysisScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                LiquidGlassCard(
-                    cornerRadius = 22.dp,
-                    accentTint = LiquidCyan,
+                LuxuryCard(
+                    cornerRadius = 18.dp,
+                    accentTint = palette.accent,
                     modifier = Modifier.weight(1f)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "This Month",
                             style = MaterialTheme.typography.labelMedium,
-                            color = glass.textSecondary
+                            color = palette.textSecondary
                         )
                         Text(
                             text = ExpentrakViewModel.formatCurrency(uiState.currencySymbol, uiState.monthSpent),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = glass.textPrimary
+                            color = palette.textPrimary
                         )
                     }
                 }
-                LiquidGlassCard(
-                    cornerRadius = 22.dp,
-                    accentTint = LiquidViolet,
+                LuxuryCard(
+                    cornerRadius = 18.dp,
+                    accentTint = palette.accentSecondary,
                     modifier = Modifier.weight(1f)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "Overall Spent",
                             style = MaterialTheme.typography.labelMedium,
-                            color = glass.textSecondary
+                            color = palette.textSecondary
                         )
                         Text(
                             text = ExpentrakViewModel.formatCurrency(uiState.currencySymbol, uiState.overallSpent),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = glass.textPrimary
+                            color = palette.textPrimary
                         )
                     }
                 }
             }
 
             // Category Breakdown Donut Chart
-            LiquidGlassCard(cornerRadius = 26.dp) {
+            LuxuryCard(cornerRadius = 22.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
                         text = "Category Breakdown",
                         style = MaterialTheme.typography.titleLarge,
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                     CategoryDonutSection(
                         breakdown = uiState.categoryBreakdown,
@@ -224,18 +224,18 @@ fun AnalysisScreen(
             }
 
             // 7-Day Spending Rhythm
-            LiquidGlassCard(cornerRadius = 26.dp) {
+            LuxuryCard(cornerRadius = 22.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
                         text = "Last 7 Days",
                         style = MaterialTheme.typography.titleLarge,
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                     WeeklySpendBarChart(days = uiState.last7DaysSpend)
                 }
             }
 
-            // On-Device AI Insights
+            // Aurelia AI Insights
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -243,24 +243,24 @@ fun AnalysisScreen(
                 Icon(
                     imageVector = Icons.Rounded.AutoAwesome,
                     contentDescription = null,
-                    tint = LiquidViolet,
+                    tint = palette.accent,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = "On-Device AI Insights",
+                    text = "Aurelia Insights",
                     style = MaterialTheme.typography.titleLarge,
-                    color = glass.textPrimary
+                    color = palette.textPrimary
                 )
             }
 
             uiState.aiInsights.forEach { insight ->
                 val toneColor = when (insight.tone) {
-                    InsightTone.POSITIVE -> LiquidEmerald
-                    InsightTone.INFO -> LiquidCyan
-                    InsightTone.WARNING -> LiquidAmber
-                    InsightTone.ALERT -> LiquidRose
+                    InsightTone.POSITIVE -> RoyalEmerald
+                    InsightTone.INFO -> SapphireTeal
+                    InsightTone.WARNING -> WarmAmber
+                    InsightTone.ALERT -> CrimsonRose
                 }
-                LiquidGlassCard(cornerRadius = 22.dp, accentTint = toneColor) {
+                LuxuryCard(cornerRadius = 18.dp, accentTint = toneColor) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -270,13 +270,13 @@ fun AnalysisScreen(
                             Text(
                                 text = insight.title,
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = glass.textPrimary
+                                color = palette.textPrimary
                             )
                             insight.metricBadge?.let { badge ->
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(999.dp))
-                                        .background(toneColor.copy(alpha = 0.22f))
+                                        .background(toneColor.copy(alpha = 0.18f))
                                         .padding(horizontal = 9.dp, vertical = 3.dp)
                                 ) {
                                     Text(
@@ -290,7 +290,7 @@ fun AnalysisScreen(
                         Text(
                             text = insight.message,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = glass.textSecondary
+                            color = palette.textSecondary
                         )
                     }
                 }
@@ -307,13 +307,13 @@ fun AnalysisScreen(
                 Icon(
                     imageVector = Icons.Rounded.Lock,
                     contentDescription = null,
-                    tint = glass.textTertiary,
+                    tint = palette.textTertiary,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
-                    text = "  ${uiState.learnedPatternsCount} patterns learned locally • Zero cloud",
+                    text = "  ${uiState.learnedPatternsCount} patterns learned by Aurelia • Zero cloud",
                     style = MaterialTheme.typography.labelMedium,
-                    color = glass.textTertiary
+                    color = palette.textTertiary
                 )
             }
         }
@@ -328,12 +328,12 @@ fun AnalysisScreen(
         }
         AlertDialog(
             onDismissRequest = { showBudgetDialog = false },
-            containerColor = glass.background,
+            containerColor = palette.surface,
             title = {
                 Text(
                     text = "Set Monthly Budget",
                     style = MaterialTheme.typography.titleLarge,
-                    color = glass.textPrimary
+                    color = palette.textPrimary
                 )
             },
             text = {
@@ -343,17 +343,17 @@ fun AnalysisScreen(
                     label = { Text("Budget (${uiState.currencySymbol})") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = glass.accent,
-                        unfocusedBorderColor = glass.glassBorder,
-                        focusedTextColor = glass.textPrimary,
-                        unfocusedTextColor = glass.textPrimary
+                        focusedBorderColor = palette.accent,
+                        unfocusedBorderColor = palette.border,
+                        focusedTextColor = palette.textPrimary,
+                        unfocusedTextColor = palette.textPrimary
                     )
                 )
             },
             confirmButton = {
-                LiquidGlassButton(
+                LuxuryButton(
                     onClick = {
                         val parsed = inputBudget.toDoubleOrNull()
                         if (parsed != null && parsed >= 0.0) {
@@ -361,15 +361,15 @@ fun AnalysisScreen(
                         }
                         showBudgetDialog = false
                     },
-                    containerColors = listOf(LiquidCyan, LiquidIndigo),
+                    containerColors = listOf(ChampagneGold, BurnishedGold),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                 ) {
-                    Text("Save", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Save", color = MidnightInk, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showBudgetDialog = false }) {
-                    Text("Cancel", color = glass.textSecondary)
+                    Text("Cancel", color = palette.textSecondary)
                 }
             }
         )

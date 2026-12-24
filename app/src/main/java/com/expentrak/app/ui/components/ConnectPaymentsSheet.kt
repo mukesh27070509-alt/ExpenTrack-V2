@@ -45,11 +45,14 @@ import androidx.compose.ui.unit.dp
 import com.expentrak.app.sync.BankSmsParserHelper
 import com.expentrak.app.sync.UpiIntentHelper
 import com.expentrak.app.sync.UpiNotificationListenerService
-import com.expentrak.app.ui.theme.LiquidCyan
-import com.expentrak.app.ui.theme.LiquidEmerald
-import com.expentrak.app.ui.theme.LiquidIndigo
-import com.expentrak.app.ui.theme.LiquidViolet
-import com.expentrak.app.ui.theme.LocalGlassPalette
+import com.expentrak.app.ui.theme.BurnishedGold
+import com.expentrak.app.ui.theme.ChampagneGold
+import com.expentrak.app.ui.theme.DeepEmerald
+import com.expentrak.app.ui.theme.GPayBlue
+import com.expentrak.app.ui.theme.GPayGreen
+import com.expentrak.app.ui.theme.LocalLuxuryPalette
+import com.expentrak.app.ui.theme.MidnightInk
+import com.expentrak.app.ui.theme.RoyalEmerald
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +65,7 @@ fun ConnectPaymentsSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val glass = LocalGlassPalette.current
+    val palette = LocalLuxuryPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var listenerGranted by remember {
         mutableStateOf(UpiNotificationListenerService.isPermissionGranted(context))
@@ -78,8 +81,8 @@ fun ConnectPaymentsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = glass.background,
-        contentColor = glass.textPrimary
+        containerColor = palette.surface,
+        contentColor = palette.textPrimary
     ) {
         Column(
             modifier = Modifier
@@ -96,24 +99,24 @@ fun ConnectPaymentsSheet(
                 Icon(
                     imageVector = Icons.Rounded.Lock,
                     contentDescription = null,
-                    tint = LiquidEmerald
+                    tint = palette.positive
                 )
                 Column {
                     Text(
                         text = "UPI & Bank Sync",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = glass.textPrimary
+                        color = palette.textPrimary
                     )
                     Text(
                         text = "100% on-device • No cloud • No INTERNET permission",
                         style = MaterialTheme.typography.labelMedium,
-                        color = glass.textSecondary
+                        color = palette.textSecondary
                     )
                 }
             }
 
             // 1. GPay / PhonePe / Paytm Notification Auto-Capture
-            LiquidGlassCard(strong = true, accentTint = LiquidCyan) {
+            LuxuryCard(elevated = true, accentTint = palette.accent, elevation = 0.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -125,17 +128,17 @@ fun ConnectPaymentsSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Rounded.NotificationsActive, null, tint = LiquidCyan)
+                            Icon(Icons.Rounded.NotificationsActive, null, tint = palette.accent)
                             Column {
                                 Text(
                                     text = "GPay / PhonePe / Paytm",
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = glass.textPrimary
+                                    color = palette.textPrimary
                                 )
                                 Text(
                                     text = if (listenerGranted) "Notification listener active" else "Tap below to allow local alert reading",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = glass.textSecondary
+                                    color = palette.textSecondary
                                 )
                             }
                         }
@@ -145,26 +148,26 @@ fun ConnectPaymentsSheet(
                         )
                     }
 
-                    LiquidGlassButton(
+                    LuxuryButton(
                         onClick = {
                             UpiIntentHelper.openNotificationListenerSettings(context)
                             listenerGranted = UpiNotificationListenerService.isPermissionGranted(context)
                         },
-                        containerColors = listOf(LiquidCyan, LiquidIndigo),
+                        containerColors = listOf(ChampagneGold, BurnishedGold),
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(vertical = 12.dp)
                     ) {
                         Text(
                             text = if (listenerGranted) "Manage Notification Access" else "Enable UPI Auto-Capture",
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold
+                            color = MidnightInk,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
 
-            // 2. Pay via GPay / UPI Intent
-            LiquidGlassCard(accentTint = LiquidViolet) {
+            // 2. Direct Google Pay Launch
+            LuxuryCard(elevated = true, accentTint = GPayGreen, elevation = 0.dp) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -175,52 +178,52 @@ fun ConnectPaymentsSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Rounded.QrCode2, null, tint = LiquidViolet)
+                        Icon(Icons.Rounded.QrCode2, null, tint = GPayGreen)
                         Column {
                             Text(
-                                text = "Quick Launch UPI App",
+                                text = "Open Google Pay Directly",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = glass.textPrimary
+                                color = palette.textPrimary
                             )
                             Text(
-                                text = "Opens GPay, PhonePe, Paytm or BHIM directly",
+                                text = "Jump straight into GPay to pay or scan QR",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = glass.textSecondary
+                                color = palette.textSecondary
                             )
                         }
                     }
-                    LiquidGlassChip(
+                    LuxuryChip(
                         selected = true,
-                        onClick = { UpiIntentHelper.launchUpiApp(context) },
-                        accentColor = LiquidViolet
+                        onClick = { UpiIntentHelper.launchGPay(context) },
+                        accentColor = GPayBlue
                     ) {
-                        Text("Open", color = glass.textPrimary, fontWeight = FontWeight.SemiBold)
+                        Text("GPay", color = palette.textPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
             // 3. Bank SMS Debit Scanner (On-Device)
-            LiquidGlassCard(accentTint = LiquidEmerald) {
+            LuxuryCard(elevated = true, accentTint = RoyalEmerald, elevation = 0.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Sms, null, tint = LiquidEmerald)
+                        Icon(Icons.Rounded.Sms, null, tint = palette.positive)
                         Column {
                             Text(
                                 text = "Bank Debit SMS Scanner",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = glass.textPrimary
+                                color = palette.textPrimary
                             )
                             Text(
-                                text = "Reads last 30 days of bank alerts locally with AI",
+                                text = "Reads last 30 days of bank alerts locally with Aurelia",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = glass.textSecondary
+                                color = palette.textSecondary
                             )
                         }
                     }
-                    LiquidGlassButton(
+                    LuxuryButton(
                         onClick = {
                             if (BankSmsParserHelper.hasSmsPermission(context)) {
                                 onScanBankSms()
@@ -228,44 +231,44 @@ fun ConnectPaymentsSheet(
                                 smsPermissionLauncher.launch(Manifest.permission.READ_SMS)
                             }
                         },
-                        containerColors = listOf(LiquidEmerald, LiquidCyan),
+                        containerColors = listOf(RoyalEmerald, DeepEmerald),
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(vertical = 12.dp)
                     ) {
-                        Text("Scan Bank Alerts (Private)", color = Color(0xFF041421), fontWeight = FontWeight.Bold)
+                        Text("Scan Bank Alerts (Private)", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
             // 4. Paste Any Bank/UPI Alert (No Permissions Needed)
-            LiquidGlassCard {
+            LuxuryCard(elevated = true, elevation = 0.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.AutoAwesome, null, tint = glass.accent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.AutoAwesome, null, tint = palette.accent, modifier = Modifier.size(18.dp))
                         Text(
                             text = "Paste a Bank / GPay Alert",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = glass.textPrimary
+                            color = palette.textPrimary
                         )
                     }
                     OutlinedTextField(
                         value = pastedAlert,
                         onValueChange = { pastedAlert = it },
-                        placeholder = { Text("e.g. Debited Rs 480.00 to Swiggy via UPI") },
+                        placeholder = { Text("e.g. Debited Rs 250.00 to Swiggy via UPI") },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(14.dp),
                         minLines = 2,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = glass.accent,
-                            unfocusedBorderColor = glass.glassBorder,
-                            focusedTextColor = glass.textPrimary,
-                            unfocusedTextColor = glass.textPrimary
+                            focusedBorderColor = palette.accent,
+                            unfocusedBorderColor = palette.border,
+                            focusedTextColor = palette.textPrimary,
+                            unfocusedTextColor = palette.textPrimary
                         )
                     )
-                    LiquidGlassButton(
+                    LuxuryButton(
                         onClick = {
                             if (pastedAlert.isNotBlank()) {
                                 onImportPastedAlert(pastedAlert)
@@ -276,28 +279,32 @@ fun ConnectPaymentsSheet(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(vertical = 12.dp)
                     ) {
-                        Text("AI Parse & Save", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Aurelia Parse & Save",
+                            color = if (pastedAlert.isNotBlank()) MidnightInk else palette.textTertiary,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
 
-            // 5. Direct Bank Account (RBI Account Aggregator note)
-            LiquidGlassCard {
+            // 5. Direct Bank Account note
+            LuxuryCard(elevated = true, elevation = 0.dp) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.Top
                 ) {
-                    Icon(Icons.Rounded.AccountBalance, null, tint = glass.textSecondary)
+                    Icon(Icons.Rounded.AccountBalance, null, tint = palette.textSecondary)
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             text = "Direct Bank Account Linking",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = glass.textPrimary
+                            color = palette.textPrimary
                         )
                         Text(
-                            text = "Direct live bank API access requires a regulated Account Aggregator (Setu/Finvu/OneMoney) consent server. Expentrak currently keeps zero servers and zero INTERNET permission so your data stays purely on your phone using UPI notification + Bank SMS parsing.",
+                            text = "Live bank API access requires a regulated Account Aggregator server. Expentrak keeps zero servers and zero INTERNET permission so your financial data stays exclusively on your phone.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = glass.textSecondary
+                            color = palette.textSecondary
                         )
                     }
                 }
@@ -307,7 +314,7 @@ fun ConnectPaymentsSheet(
             Text(
                 text = "Status: $lastSyncNote",
                 style = MaterialTheme.typography.labelMedium,
-                color = glass.textTertiary
+                color = palette.textTertiary
             )
         }
     }
